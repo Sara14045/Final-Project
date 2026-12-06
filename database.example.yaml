@@ -1,0 +1,5 @@
+# Use the port and login shown in your local MAMP setup.
+host: "127.0.0.1"
+port: 8889
+user: "root"
+password: "root"
