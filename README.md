@@ -1,39 +1,52 @@
-# Spending Log
+# Expense Tracker | Project 3
 
-This program keeps a list of expenses. You can save it as JSON or in MySQL and export it as CSV.
+This project extends Project 2. Add, print, and filter expenses in the console. Save or open JSON, export CSV, and save or open the list in MySQL.
 
-## Set up MySQL
+## Run the project
 
-Start your MySQL server and make sure the `mysql` command works in your terminal. If you use MAMP, add its MySQL client folder to your PATH if needed.
+1. Install Python and Pipenv. Run `bash build.sh --install` from the project folder to create the virtual environment and install the packages.
+2. Start MySQL in MAMP. Make sure the MAMP `mysql` client works in Git Bash or your terminal.
+3. Create the database and tables. Use your own MAMP host, port and user if they differ from this example.
 
-From the project folder, run the following command. This example uses the usual MAMP port. Use the host, port, and user for your setup. The `-p` option asks for your MySQL password.
+   ```bash
+   bash db/create_database.sh -h 127.0.0.1 -P 8889 -u root -p
+   ```
+
+   MySQL may ask for your password for each SQL file.
+
+4. Copy `configuration/database.example.yaml` to a YAML file of your choice and enter your connection settings. Keep your personal copy out of Git. The example below uses the ignored filename `configuration/database.yaml`.
+
+   ```bash
+   bash build.sh --runmain -c configuration/database.yaml
+   ```
+
+   For file-only use, run `bash build.sh --runmain`.
+
+## Use the menu
+
+- **A** adds an expense. Use YYYY-MM-DD for the date.
+- **L** prints all expenses and their total.
+- **F** filters by date range, category, or both. Leave a filter blank to skip it.
+- **S** saves to a JSON file, MySQL, or both. A confirmed database save replaces the list in MySQL.
+- **O** opens a JSON file or loads the MySQL list. Try opening `data/expenses.json` through the file option.
+- **C** exports the current list as CSV for Excel.
+- **Q** quits.
+
+## Project structure
+
+- `src/main.py` reads command-line arguments and starts the application.
+- `src/console.py` displays the menu and handles user choices.
+- `src/spending_book.py` holds the `SpendingBook` class and filters expenses.
+- `src/local_files.py` handles JSON and CSV files.
+- `src/mysql_box.py` holds the `MySQLBox` class and handles database access.
+- `db/` holds the separate Bash and SQL scripts. Each expense links to a category using `category_id`.
+
+## Drop the database
+
+From the project folder, run this command only when you intend to delete all expenses saved in MySQL.
 
 ```bash
-bash db/create_database.sh -h 127.0.0.1 -P 8889 -u root -p
+bash db/drop_database.sh
 ```
 
-The script creates the database and its two tables. The category ID in each expense links to a row in the categories table.
-
-To delete the database and all its saved expenses, use the command below and type `DROP` when asked. Both scripts work with the MySQL client alone.
-
-```bash
-bash db/drop_database.sh -h 127.0.0.1 -P 8889 -u root -p
-```
-
-## Run the Python program
-
-1. Install Python and Pipenv.
-2. To use MySQL in the program, run `cp configuration/database.example.yaml configuration/database.yaml`. Open the new file and enter the same connection details you used above. 
-3. Run `bash build.sh` to install the Python packages.
-4. Run `pipenv run python src/main.py`.
-
-## Try the sample data
-
-Choose **O**, then **F**, and enter `data/expenses.json`. Choose **L** to list the expenses and see the total. The sample CSV, `data/expenses.csv`, opens in Excel.
-
-- **A** adds an expense. Use YYYY-MM-DD for dates.
-- **F** finds expenses by date or category. Leave a field blank to skip it.
-- **S** saves to JSON, MySQL, or both. A confirmed MySQL save replaces the old saved list.
-- **O** opens a JSON file or the MySQL list and replaces the current list.
-- **C** exports the current list as CSV.
-- **Q** quits. 
+This uses the MySQL client connection configured in Chapter 22. Both Bash scripts pass any supplied connection arguments to the MySQL client.
