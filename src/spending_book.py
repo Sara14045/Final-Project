@@ -1,18 +1,19 @@
-from datetime import date
-from math import isfinite
+# Import datetime to check dates.
+from datetime import datetime
 
 
 def valid_date(value):
-    # A real date converts back to the exact YYYY-MM-DD spelling we want.
+    # Check that the date exists and uses YYYY-MM-DD.
     try:
-        return date.fromisoformat(value).isoformat() == value
+        day = datetime.strptime(value, "%Y-%m-%d")
+        return day.date().isoformat() == value
     except (TypeError, ValueError):
         return False
 
 
 class SpendingBook:
     def __init__(self):
-        # Each row is a dictionary. JSON and MySQL use these same four fields.
+        # Keep each expense as a dictionary in this list.
         self.rows = []
 
     def add(self, day, group, amount_text, detail):
@@ -23,14 +24,16 @@ class SpendingBook:
             raise ValueError("Enter a category.")
 
         try:
-            amount = round(float(amount_text), 2)
+            amount = float(amount_text)
+            amount = float(f"{amount:.2f}")
         except ValueError:
             raise ValueError("Enter a numeric amount.")
 
         # A blank, infinite, or negative amount cannot be used in the total.
-        if not isfinite(amount) or amount <= 0:
+        if not amount > 0 or str(amount) == "inf":
             raise ValueError("Enter an amount of at least 0.01.")
 
+        # Add the expense as a dictionary.
         self.rows.append({
             "date": day,
             "category": group,
@@ -47,12 +50,14 @@ class SpendingBook:
         if first and last and first > last:
             raise ValueError("The first date must be on or before the last date.")
 
+        # Keep matching expenses in a new list.
         chosen = []
         for row in self.rows:
             day = row["date"]
 
             # YYYY-MM-DD strings follow the same order as calendar dates.
             in_range = (not first or day >= first) and (not last or day <= last)
+            # Compare categories without checking capitalization.
             same_group = not group or row["category"].lower() == group.lower()
             if in_range and same_group:
                 chosen.append(row)

@@ -1,29 +1,33 @@
-from pathlib import Path
+"""Read and write the expense list in MySQL."""
 
 import mysql.connector
 import yaml
 
 
-# Read the settings from the config folder.
-SETTINGS_FILE = Path(__file__).resolve().parent.parent / "config" / "database.yaml"
-
-
 class MySQLBox:
+    def __init__(self, config_file):
+        # Remember the path passed to main.py.
+        self.config_file = config_file
+
     def connect(self):
-        # Read the host, port, user and password from the same file every time.
-        with SETTINGS_FILE.open(encoding="utf-8") as file:
+        # The file features also work without a database configuration.
+        if not self.config_file:
+            raise ValueError("Start with -c and the path to your YAML file.")
+
+        # Read the connection settings from YAML.
+        with open(self.config_file, "r", encoding="utf-8") as file:
             settings = yaml.safe_load(file)
 
         if not isinstance(settings, dict):
-            raise ValueError("Expected MySQL settings in database.yaml.")
+            raise ValueError("The YAML file must contain MySQL settings.")
 
+        # Connect to the database named in the settings.
         return mysql.connector.connect(
             host=settings["host"],
-            port=int(settings["port"]),
+            port=settings["port"],
             user=settings["user"],
             password=settings["password"],
-            database="expense_tracker",
-            connection_timeout=5,
+            database=settings["database"],
         )
 
     def save(self, expenses):
@@ -77,7 +81,7 @@ class MySQLBox:
                         "ON expenses.category_id = categories.id "
                         "ORDER BY expenses.id"
                     )
-                    for day, name, amount, note in cursor:
+                    for day, name, amount, note in cursor.fetchall():
                         # Use the same format as the original JSON files.
                         expenses.append({
                             "date": day.isoformat(),

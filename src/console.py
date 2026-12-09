@@ -1,3 +1,4 @@
+# Import the file functions and the expense class.
 from local_files import read_list, write_list, write_spreadsheet
 from mysql_box import MySQLBox
 from spending_book import SpendingBook
@@ -8,6 +9,7 @@ def print_rows(rows):
         print("There are no expenses to show.")
         return
 
+    # Start the total at zero.
     total = 0
     for row in rows:
         # Round the display to two places, like the amount on a receipt.
@@ -18,6 +20,7 @@ def print_rows(rows):
 
 
 def ask_for_expense(book):
+    # Ask for the four fields of an expense.
     day = input("Day (YYYY-MM-DD): ").strip()
     group = input("Category: ").strip()
     amount = input("Cost: ").strip()
@@ -33,6 +36,7 @@ def ask_for_expense(book):
 
 
 def ask_for_filter(book):
+    # Leave a filter blank to skip it.
     first = input("First day (blank for any): ").strip()
     last = input("Last day (blank for any): ").strip()
     group = input("Category (blank for any): ").strip()
@@ -47,6 +51,7 @@ def ask_for_filter(book):
 
 
 def save_book(book, box):
+    # Keep the original file option and offer MySQL too.
     place = input("Save to (f)ile, (d)atabase, or (b)oth? ").strip().lower()
     if place in ("f", "b"):
         filename = input("Name of JSON file: ").strip()
@@ -65,6 +70,7 @@ def save_book(book, box):
 
 
 def open_book(book, box):
+    # Choose where to read the saved list.
     place = input("Open from (f)ile or (d)atabase? ").strip().lower()
     if place == "f":
         filename = input("Name of JSON file: ").strip()
@@ -81,10 +87,13 @@ def open_book(book, box):
         print("Loaded the saved list.")
 
 
-def start():
+def start(config_file):
+    # Start with an empty list of expenses.
     book = SpendingBook()
-    box = MySQLBox()
+    # Pass the chosen settings file to the database module.
+    box = MySQLBox(config_file)
 
+    # Show the menu until the user quits.
     while True:
         print("\nSpending Log")
         print("A Add a cost     L List costs     F Find costs")
@@ -92,6 +101,7 @@ def start():
         print("Q Quit")
         action = input("Enter a letter: ").strip().lower()
 
+        # Run the option that matches the letter.
         if action == "a":
             ask_for_expense(book)
         elif action == "l":
@@ -103,6 +113,7 @@ def start():
         elif action == "o":
             open_book(book, box)
         elif action == "c":
+            # Ask where to save the CSV file.
             filename = input("Name of CSV file: ").strip()
             write_spreadsheet(filename, book.rows)
         elif action == "q":
