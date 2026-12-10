@@ -1,6 +1,7 @@
 """Read and write the expense list in MySQL."""
 
 import mysql.connector
+from mysql.connector.pooling import MySQLConnectionPool
 import yaml
 
 
@@ -8,8 +9,16 @@ class MySQLBox:
     def __init__(self, config_file):
         # Remember the path passed to main.py.
         self.config_file = config_file
+        # Wait until the user chooses MySQL before opening connections.
+        self.pool = None
 
     def connect(self):
+        # Reuse the pool for later saves and opens.
+        if self.pool is None:
+            self.pool = self.create_pool()
+        return self.pool.get_connection()
+
+    def create_pool(self):
         # The file features also work without a database configuration.
         if not self.config_file:
             raise ValueError("Start with -c and the path to your YAML file.")
@@ -21,8 +30,10 @@ class MySQLBox:
         if not isinstance(settings, dict):
             raise ValueError("The YAML file must contain MySQL settings.")
 
-        # Connect to the database named in the settings.
-        return mysql.connector.connect(
+        # Create a small pool using the YAML connection settings.
+        return MySQLConnectionPool(
+            pool_name="expense_tracker",
+            pool_size=1,
             host=settings["host"],
             port=settings["port"],
             user=settings["user"],
@@ -33,7 +44,8 @@ class MySQLBox:
     def save(self, expenses):
         try:
             with self.connect() as connection:
-                with connection.cursor() as cursor:
+                with connection.cursor(prepared=True) as cursor:
+                    # Use a prepared cursor for the statements that write expenses.
                     # Replace the saved list in one transaction. Saving the same
                     # list twice gives the same rows instead of adding duplicates.
                     cursor.execute("DELETE FROM expenses")
@@ -59,8 +71,8 @@ class MySQLBox:
                              f"{expense['amount']:.2f}", expense["note"]),
                         )
 
-                # Commit only after every row was written. Closing the connection
-                # after an error rolls back the unfinished transaction.
+                # Commit only after every row was written. The pool resets the
+                # connection when the with block ends.
                 connection.commit()
 
             print("Saved expenses to MySQL.")
