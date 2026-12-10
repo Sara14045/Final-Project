@@ -9,10 +9,16 @@ This project extends Project 2. Add, print, and filter expenses in the console. 
 3. Create the database and tables. Use your own MAMP host, port and user if they differ from this example.
 
    ```bash
-   bash db/create_database.sh -h 127.0.0.1 -P 8889 -u root -p
+   bash database/initialize_database.sh -h 127.0.0.1 -P 8889 -u root -p
    ```
 
    MySQL may ask for your password for each SQL file.
+
+   To add optional test expenses, run the following once after initialization.
+
+   ```bash
+   mysql -h 127.0.0.1 -P 8889 -u root -p < database/insert_test_data.sql
+   ```
 
 4. Copy `configuration/database.example.yaml` to a YAML file of your choice and enter your connection settings. Keep your personal copy out of Git. The example below uses the ignored filename `configuration/database.yaml`.
 
@@ -39,14 +45,14 @@ This project extends Project 2. Add, print, and filter expenses in the console. 
 - `src/spending_book.py` holds the `SpendingBook` class and filters expenses.
 - `src/local_files.py` handles JSON and CSV files.
 - `src/mysql_box.py` holds the `MySQLBox` class and handles database access.
-- `db/` holds the separate Bash and SQL scripts. Each expense links to a category using `category_id`.
+- `database/` holds the separate Bash and SQL scripts. Each expense links to a category using `category_id`.
 
 ## Drop the database
 
 From the project folder, run this command only when you intend to delete all expenses saved in MySQL.
 
 ```bash
-bash db/drop_database.sh
+bash database/drop_database.sh
 ```
 
 This uses the MySQL client connection configured in Chapter 22. Both Bash scripts pass any supplied connection arguments to the MySQL client.
